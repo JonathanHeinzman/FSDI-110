@@ -41,6 +41,19 @@ def course_information():
     return course_information
 
 
+# Class 2
+
+# mini-challenge
+@app.route("/user", methods=["GET"])
+def user():
+    user = {
+        "name": "Jonathan",
+        "role": "student",
+        "is_active": True,
+        "favorite_technologies": ["Python", "Flask", "Javascript"]
+    }
+    return user
+
 # --------------- COUPONS ---------------
 coupons = [
   {"_id": 1, "code": "WELCOME10", "discount": 10},
@@ -59,6 +72,8 @@ def get_coupons():
 @app.route("/api/coupons/count", methods=["GET"])
 def count_coupons():
     return {"coupon_count": len(coupons)}
+
+
 
 
 
