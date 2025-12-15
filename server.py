@@ -97,6 +97,7 @@ def get_products():
             "data": products
         }), HTTPStatus.OK
 
+
 @app.route("/api/products/<int:product_id>", methods=["GET"])
 def get_product_by_id(product_id):
     for product in products:
@@ -106,9 +107,12 @@ def get_product_by_id(product_id):
                 "success": True,
                 "message": "Products retrieved successfully",
                 "data": product
-            }), HTTPStatus.OK
+            }), HTTPStatus.OK # 200
         
-    return "Not Found"
+    return jsonify({
+        "success": False,
+        "message": "Products not found"
+    }), HTTPStatus.NOT_FOUND # 404
 
 
 # POST
@@ -121,7 +125,52 @@ def create_product():
                 "success": True,
                 "message": "Products retrieved successfully",
                 "data": new_product
-            }), HTTPStatus.CREATED
+            }), HTTPStatus.CREATED # 201
+
+
+
+# Put /api/products
+@app.route("/api/products/<int:product_id>", methods=["PUT"])
+def update_product(product_id):
+    data = request.get_json()
+    print(data)
+
+    for product in products:
+        if product["_id"] == product_id:
+            product["title"] = data["title"]
+            product["price"] = data["price"]
+            product["category"] = data["category"]
+            product["image"] = data["image"]
+            return jsonify ({
+                "success": True,
+                "message": "Product updated successfully",
+                "data": data
+            }), HTTPStatus.OK
+
+    return jsonify ({
+        "success": False,
+        "message": "Product not found"
+    }), HTTPStatus.NOT_FOUND
+
+
+# delete /api/products
+@app.route("/api/products/<int:product_id>", methods=["DELETE"])
+def delete_product(product_id):
+    for index, product in enumerate(products):
+        if product["_id"] == product_id:
+        # remove the product
+            products.pop(index)
+            return jsonify({
+                "success": True,
+                "message": "Product deleted successfully"
+            }), HTTPStatus.OK # 200
+        
+    return jsonify ({
+        "success": False,
+        "message": "Product Not Found"
+    }), HTTPStatus.NOT_FOUND # 404
+
+
 
 
 # --------------- COUPONS ---------------
@@ -133,12 +182,15 @@ coupons = [
 
 # endpoint 1
 
+# GET /api/coupons
 @app.route("/api/coupons", methods=["GET"])
 def get_coupons():
     return coupons
 
+
 # endpoint 2
 
+# GET /api/coupons/count
 @app.route("/api/coupons/count", methods=["GET"])
 def count_coupons():
     return {"coupon_count": len(coupons)}
@@ -146,7 +198,7 @@ def count_coupons():
 
 # assignment 2
 
-
+# POST /api/coupons
 @app.route("/api/coupons", methods=["POST"])
 def create_coupon():
     print(request.get_json())
@@ -158,7 +210,7 @@ def create_coupon():
                 "data": new_coupon
             }), HTTPStatus.CREATED
 
-
+# GET /api/coupons/<int:id>
 @app.route("/api/coupons/<int:coupon_id>", methods=["GET"])
 def get_coupon_by_id(coupon_id):
     for coupon in coupons:
@@ -171,6 +223,52 @@ def get_coupon_by_id(coupon_id):
             }), HTTPStatus.OK
         
     return "Not Found"
+
+# Final Report only needs PUT & DELETE
+
+# PUT /api/coupons/<int:id>
+@app.route("/api/coupons/<int:coupon_id>", methods=["PUT"])
+def update_coupon(coupon_id):
+    data = request.get_json()
+    print(data)
+
+    for coupon in coupons:
+        if coupon["_id"] == coupon_id:
+            coupon["code"] = data["code"]
+            coupon["discount"] = data["discount"]
+
+            return jsonify ({
+                "success": True,
+                "message": "Coupon updated successfully",
+                "data": data
+            }), HTTPStatus.OK
+
+    return jsonify ({
+        "success": False,
+        "message": "Coupon not found"
+    }), HTTPStatus.NOT_FOUND
+
+
+# DELETE /api/coupons/<int:id>
+@app.route("/api/coupons/<int:coupon_id>", methods=["DELETE"])
+def delete_coupon(coupon_id):
+    for index, coupon in enumerate(coupons):
+        if coupon["_id"] == coupon_id:
+        # remove the coupon
+            coupons.pop(index)
+            return jsonify({
+                "success": True,
+                "message": "coupon deleted successfully"
+            }), HTTPStatus.OK # 200
+        
+    return jsonify ({
+        "success": False,
+        "message": "coupon Not Found"
+    }), HTTPStatus.NOT_FOUND # 404
+
+
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)
